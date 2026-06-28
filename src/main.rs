@@ -34,7 +34,8 @@ use libunftp::{
     notification::{DataListener, PresenceListener},
     options,
     options::{
-        FailedLoginsBlock, FailedLoginsPolicy, FtpsClientAuth, FtpsRequired, SiteMd5, TlsFlags,
+        ActivePassiveMode, FailedLoginsBlock, FailedLoginsPolicy, FtpsClientAuth, FtpsRequired,
+        SiteMd5, TlsFlags,
     },
     ServerBuilder,
 };
@@ -558,6 +559,12 @@ where
         .unwrap()
         .to_owned();
 
+    let ap_mode = match arg_matches.value_of(args::ACTIVE_PASSIVE_MODE) {
+        Some("active-only") => ActivePassiveMode::ActiveOnly,
+        Some("active-and-passive") => ActivePassiveMode::ActiveAndPassive,
+        _ => ActivePassiveMode::PassiveOnly,
+    };
+
     let authenticator = make_auth(arg_matches)?;
     let user_detail_provider = make_user_detail_provider(arg_matches)?;
 
@@ -577,6 +584,7 @@ where
             .idle_session_timeout(idle_timeout)
             .logger(root_log.new(o!("lib" => "libunftp")))
             .passive_host(passive_host)
+            .active_passive_mode(ap_mode)
             .sitemd5(md5_setting)
             .notify_data(listener.clone() as Arc<dyn DataListener>)
             .notify_presence(listener as Arc<dyn PresenceListener>)

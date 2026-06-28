@@ -59,6 +59,7 @@ pub const HTTP_BIND_ADDRESS: &str = "bind-address-http";
 pub const IDLE_SESSION_TIMEOUT: &str = "idle-session-timeout";
 pub const INSTANCE_NAME: &str = "instance-name";
 pub const LOG_LEVEL: &str = "log-level";
+pub const ACTIVE_PASSIVE_MODE: &str = "active-passive-mode";
 pub const PASSIVE_HOST: &str = "passive-host";
 pub const PASSIVE_PORTS: &str = "passive-ports";
 pub const PROXY_EXTERNAL_CONTROL_PORT: &str = "proxy-external-control-port";
@@ -384,6 +385,16 @@ pub(crate) fn clap_app(tmp_dir: &str) -> Command<'_> {
                 .env("UNFTP_PASSIVE_HOST")
                 .takes_value(true)
                 .default_value("from-connection"),
+        )
+        .arg(
+            Arg::new(ACTIVE_PASSIVE_MODE)
+                .long("active-passive-mode")
+                .value_name("MODE")
+                .help("Whether the server accepts active mode (PORT), passive mode (PASV), or both")
+                .env("UNFTP_ACTIVE_PASSIVE_MODE")
+                .takes_value(true)
+                .possible_values(["passive-only", "active-only", "active-and-passive"])
+                .default_value("passive-only"),
         )
         .arg(
             Arg::new(AUTH_TYPE)
